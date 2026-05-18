@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mama Ticket - Bangladesh Railway Reservation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        rail: {
+                            green: '#047857',
+                            mint: '#10b981',
+                            red: '#e11d48',
+                            navy: '#0f172a',
+                            sky: '#0284c7'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: Inter, system-ui, sans-serif; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .glass { background: rgba(255,255,255,.92); backdrop-filter: blur(18px); }
+        .rail-card { box-shadow: 0 24px 60px rgba(15, 23, 42, .10); }
+        .btn-rail { transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+        .btn-rail:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(4,120,87,.22); }
+        .soft-grid { background-image: radial-gradient(circle at 1px 1px, rgba(15,23,42,.08) 1px, transparent 0); background-size: 22px 22px; }
+        .form-control {
+            min-height: 48px;
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            padding: 0 14px;
+            color: #0f172a;
+            outline: none;
+        }
+        select.form-control {
+            appearance: auto;
+            cursor: pointer;
+        }
+        .form-control:focus {
+            border-color: #047857;
+            box-shadow: 0 0 0 4px rgba(4,120,87,.12);
+        }
+        .search-button {
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <nav class="fixed top-0 left-0 right-0 z-40 border-b border-white/30 glass">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
+            <button onclick="app.showPage('home')" class="flex items-center gap-3 font-extrabold tracking-tight">
+                <span class="grid h-10 w-10 place-items-center rounded-lg bg-rail-green text-white"><i class="fa-solid fa-train-subway"></i></span>
+                <span class="text-xl">Mama Ticket</span>
+            </button>
+            <div class="hidden items-center gap-2 md:flex" id="desktopNav"></div>
+            <button onclick="app.toggleMobileNav()" class="rounded-lg border px-3 py-2 md:hidden"><i class="fa-solid fa-bars"></i></button>
+        </div>
+        <div id="mobileNav" class="hidden border-t bg-white p-3 md:hidden"></div>
+    </nav>
+
+    <main class="pt-16">
+        <section id="page-home" class="page active">
+            <div class="relative overflow-hidden bg-rail-navy">
+                <img class="absolute inset-0 h-full w-full object-cover opacity-35" src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1800&q=80" alt="Train on railway track">
+                <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/75 to-emerald-900/50"></div>
+                <div class="relative mx-auto grid min-h-[520px] max-w-7xl content-center px-4 py-16">
+                    <div class="max-w-3xl text-white">
+                        <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold">
+                            <i class="fa-solid fa-shield-halved text-emerald-300"></i> 2-minute payment reservation
+                        </p>
+                        <h1 class="text-4xl font-extrabold leading-tight md:text-6xl">Book Bangladesh Railway tickets easily.</h1>
+                        <p class="mt-5 max-w-2xl text-lg text-slate-200">Search trains, reserve seats, pay with demo bKash, and manage your journeys online.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative z-20 mx-auto -mt-24 max-w-6xl px-4">
+                <div class="rail-card rounded-2xl border border-white/70 bg-white p-5 md:p-7">
+                    <form id="searchForm" class="grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
+                        <label class="block min-w-0">
+                            <span class="mb-1 block text-sm font-semibold">From station</span>
+                            <select id="fromStation" class="form-control" required>
+                                <option value="">Loading stations...</option>
+                            </select>
+                        </label>
+                        <label class="block min-w-0">
+                            <span class="mb-1 block text-sm font-semibold">To station</span>
+                            <select id="toStation" class="form-control" required>
+                                <option value="">Loading stations...</option>
+                            </select>
+                        </label>
+                        <label class="block min-w-0">
+                            <span class="mb-1 block text-sm font-semibold">Journey date</span>
+                            <input id="journeyDate" type="date" class="form-control">
+                        </label>
+                        <label class="block min-w-0">
+                            <span class="mb-1 block text-sm font-semibold">Seat class</span>
+                            <select id="seatClass" class="form-control" required>
+                                <option value="">Loading classes...</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="btn-rail search-button w-full rounded-xl bg-rail-green px-6 py-3 font-bold text-white md:col-span-2 lg:col-span-1 lg:mt-6 lg:w-auto">
+                            <i class="fa-solid fa-magnifying-glass mr-2"></i>Search
+                        </button>
+                    </form>
+                    <div id="fareBox" class="mt-5 rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-900">
+                        Select stations and class to calculate fare instantly.
+                    </div>
+                </div>
+            </div>
+
+            <div class="mx-auto max-w-6xl px-4 py-10">
+                <div class="mb-4 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-extrabold">Available Trains</h2>
+                        <p id="routeSummary" class="text-sm font-semibold text-slate-500">Choose From, To, date and class, then search.</p>
+                    </div>
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600" id="resultCount">0 found</span>
+                </div>
+                <div id="trainResults" class="grid gap-4"></div>
+            </div>
+        </section>
+
+        <section id="page-auth" class="page min-h-[calc(100vh-64px)] bg-slate-100 px-4 py-12 soft-grid">
+            <div class="mx-auto max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                <div class="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+                    <button id="loginTab" onclick="app.switchAuth('login')" class="rounded-lg bg-white py-2 font-bold shadow">Login</button>
+                    <button id="registerTab" onclick="app.switchAuth('register')" class="rounded-lg py-2 font-bold text-slate-500">Register</button>
+                </div>
+                <form id="loginForm" class="space-y-4">
+                    <input name="identifier" class="w-full rounded-xl border px-4 py-3" placeholder="Email or phone" required>
+                    <input name="password" type="password" class="w-full rounded-xl border px-4 py-3" placeholder="Password" required>
+                    <button class="btn-rail w-full rounded-xl bg-rail-green py-3 font-bold text-white">Sign in</button>
+                    <p class="rounded-xl bg-slate-50 p-3 text-center text-sm text-slate-600">Admin: admin@mamaticket.com / admin123<br>Passenger: passenger@mamaticket.com / user123</p>
+                </form>
+                <form id="registerForm" class="hidden space-y-4">
+                    <input name="fullName" class="w-full rounded-xl border px-4 py-3" placeholder="Full name" required>
+                    <input name="email" type="email" class="w-full rounded-xl border px-4 py-3" placeholder="Email" required>
+                    <input name="phone" class="w-full rounded-xl border px-4 py-3" placeholder="Phone" required>
+                    <input name="password" type="password" class="w-full rounded-xl border px-4 py-3" placeholder="Password" required>
+                    <button class="btn-rail w-full rounded-xl bg-rail-green py-3 font-bold text-white">Create account</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="page-tickets" class="page mx-auto max-w-6xl px-4 py-10">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-3xl font-extrabold">My Tickets</h2>
+                    <p class="text-slate-500">VIEW, UPDATE and DELETE operations are loaded from MySQL.</p>
+                </div>
+                <button onclick="app.loadTickets()" class="rounded-xl border px-4 py-2 font-bold"><i class="fa-solid fa-rotate mr-2"></i>Refresh</button>
+            </div>
+            <div id="ticketList" class="grid gap-4"></div>
+        </section>
+
+        <section id="page-admin" class="page mx-auto max-w-7xl px-4 py-10">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-3xl font-extrabold">Admin Dashboard</h2>
+                    <p class="text-slate-500">Bookings, reservations, revenue and schedules from database views.</p>
+                </div>
+                <button onclick="app.loadAdmin()" class="rounded-xl border px-4 py-2 font-bold"><i class="fa-solid fa-rotate mr-2"></i>Refresh</button>
+            </div>
+            <div id="adminStats" class="mb-6 grid gap-4 md:grid-cols-5"></div>
+            <div class="grid gap-6 lg:grid-cols-3">
+                <div class="rounded-2xl bg-white p-5 shadow-sm lg:col-span-2">
+                    <h3 class="mb-4 text-xl font-extrabold">All Bookings</h3>
+                    <div id="adminBookings" class="overflow-x-auto"></div>
+                </div>
+                <div class="rounded-2xl bg-white p-5 shadow-sm">
+                    <h3 class="mb-4 text-xl font-extrabold">Train Schedules</h3>
+                    <div id="adminSchedules" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-pnr" class="page mx-auto max-w-2xl px-4 py-12">
+            <div class="rounded-2xl bg-white p-6 shadow-xl">
+                <h2 class="mb-4 text-3xl font-extrabold">Check PNR Status</h2>
+                <form id="pnrForm" class="flex gap-3">
+                    <input id="pnrInput" class="min-w-0 flex-1 rounded-xl border px-4 py-3 uppercase" placeholder="MT10000001" required>
+                    <button class="rounded-xl bg-rail-navy px-5 py-3 font-bold text-white">Check</button>
+                </form>
+                <div id="pnrResult" class="mt-5"></div>
+            </div>
+        </section>
+
+        <section id="page-payment" class="page mx-auto max-w-6xl px-4 py-10">
+            <div class="mb-6">
+                <p class="text-sm font-bold uppercase tracking-wide text-rail-green">Pending Payment</p>
+                <h2 class="text-3xl font-extrabold">Complete your bKash payment</h2>
+                <p class="mt-2 text-slate-500">This is a demo payment page. No real money is charged.</p>
+            </div>
+            <div class="grid gap-6 lg:grid-cols-[1fr_420px]">
+                <div id="paymentDetails" class="rounded-2xl bg-white p-6 shadow-sm"></div>
+                <div class="rounded-2xl bg-white p-6 shadow-sm">
+                    <div class="mb-5 rounded-2xl bg-[#e2136e] p-5 text-white">
+                        <div class="flex items-center gap-3">
+                            <span class="grid h-11 w-11 place-items-center rounded-full bg-white font-extrabold text-[#e2136e]">b</span>
+                            <div>
+                                <h3 class="text-xl font-extrabold">Pay with bKash</h3>
+                                <p class="text-sm text-white/85">Demo checkout for Mama Ticket</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mb-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800">
+                        Reservation expires in <span id="paymentPageTimer">120</span> seconds.
+                    </p>
+                    <form id="bkashNumberForm" class="space-y-4">
+                        <label class="block">
+                            <span class="mb-1 block text-sm font-semibold">bKash number</span>
+                            <input name="bkashNumber" class="form-control" placeholder="01XXXXXXXXX" maxlength="11" required>
+                        </label>
+                        <button class="btn-rail w-full rounded-xl bg-[#e2136e] py-3 font-bold text-white">Send Demo OTP</button>
+                    </form>
+                    <form id="bkashOtpForm" class="hidden space-y-4">
+                        <label class="block">
+                            <span class="mb-1 block text-sm font-semibold">Demo OTP</span>
+                            <input name="otp" class="form-control text-center text-xl font-bold tracking-[.35em]" placeholder="1234" maxlength="6" required>
+                        </label>
+                        <button class="btn-rail w-full rounded-xl bg-rail-green py-3 font-bold text-white">Confirm Payment</button>
+                        <button type="button" onclick="app.resetBkashStep()" class="w-full rounded-xl border py-3 font-bold">Change number</button>
+                    </form>
+                    <button type="button" onclick="app.leavePaymentUnpaid()" class="mt-4 w-full rounded-xl border py-3 font-bold">Do not pay now, book another ticket</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-payment-success" class="page mx-auto max-w-2xl px-4 py-16 text-center">
+            <div class="rounded-2xl bg-white p-8 shadow-xl">
+                <div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-3xl text-emerald-700">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold">Payment successful</h2>
+                <p id="successMessage" class="mt-3 text-slate-500">Your ticket has been confirmed.</p>
+                <button onclick="app.showPage('tickets')" class="btn-rail mt-6 rounded-xl bg-rail-green px-6 py-3 font-bold text-white">View My Tickets</button>
+            </div>
+        </section>
+    </main>
+
+    <div id="reserveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+        <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div class="mb-5 flex items-start justify-between gap-4">
+                <div>
+                    <h3 id="reserveTitle" class="text-2xl font-extrabold">Reserve Ticket</h3>
+                    <p id="reserveSubtitle" class="text-sm text-slate-500"></p>
+                </div>
+                <button onclick="app.closeReserveModal()" class="rounded-lg border px-3 py-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="reserveForm" class="space-y-4">
+                <div id="passengerRows" class="space-y-3"></div>
+                <button type="button" onclick="app.addPassengerRow()" class="rounded-xl border px-4 py-2 font-bold text-rail-green"><i class="fa-solid fa-plus mr-2"></i>Add passenger</button>
+                <div class="rounded-xl bg-slate-50 p-4">
+                    <p class="font-bold">Total fare: <span id="reserveFare">BDT 0</span></p>
+                    <p class="text-sm text-slate-500">Fare = distance x class fare per KM + BDT 25 service charge per passenger.</p>
+                </div>
+                <button class="btn-rail w-full rounded-xl bg-rail-green py-3 font-bold text-white">Book Ticket</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+            <div class="mb-4 flex items-center justify-between">
+                <h3 class="text-2xl font-extrabold">Update Ticket</h3>
+                <button onclick="app.closeEditModal()" class="rounded-lg border px-3 py-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="editForm" class="space-y-4">
+                <input type="hidden" name="bookingId">
+                <label class="block">
+                    <span class="mb-1 block text-sm font-semibold">New journey date</span>
+                    <input name="journeyDate" type="date" class="w-full rounded-xl border px-4 py-3">
+                </label>
+                <label class="block">
+                    <span class="mb-1 block text-sm font-semibold">New destination</span>
+                    <select name="toStationId" class="w-full rounded-xl border px-4 py-3"></select>
+                </label>
+                <label class="block">
+                    <span class="mb-1 block text-sm font-semibold">New seat class</span>
+                    <select name="seatClassId" class="w-full rounded-xl border px-4 py-3"></select>
+                </label>
+                <button class="btn-rail w-full rounded-xl bg-rail-green py-3 font-bold text-white">Update Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm rounded-xl bg-slate-950 px-5 py-3 text-white shadow-2xl"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        const app = {
+            stations: [],
+            seatClasses: [],
+            trains: [],
+            selectedTrain: null,
+            reservation: null,
+            paymentBooking: null,
+            bkashNumber: '',
+            token: localStorage.getItem('mamaToken'),
+            user: JSON.parse(localStorage.getItem('mamaUser') || 'null'),
+            paymentInterval: null,
+
+            async init() {
+                this.bindEvents();
+                this.renderNav();
+                this.setDemoDate();
+                await this.loadLookups();
+                await this.updateFare();
+            },
+
+            bindEvents() {
+                document.getElementById('searchForm').addEventListener('submit', (event) => this.searchTrains(event));
+                document.getElementById('loginForm').addEventListener('submit', (event) => this.login(event));
+                document.getElementById('registerForm').addEventListener('submit', (event) => this.register(event));
+                document.getElementById('reserveForm').addEventListener('submit', (event) => this.reserve(event));
+                document.getElementById('bkashNumberForm').addEventListener('submit', (event) => this.sendDemoOtp(event));
+                document.getElementById('bkashOtpForm').addEventListener('submit', (event) => this.pay(event));
+                document.getElementById('pnrForm').addEventListener('submit', (event) => this.checkPnr(event));
+                document.getElementById('editForm').addEventListener('submit', (event) => this.updateBooking(event));
+                ['fromStation', 'toStation', 'seatClass'].forEach((id) => {
+                    document.getElementById(id).addEventListener('change', () => this.updateFare());
+                });
+            },
+
+            setDemoDate() {
+                const dateInput = document.getElementById('journeyDate');
+                dateInput.min = new Date().toISOString().slice(0, 10);
+                dateInput.value = dateInput.min;
+            },
+
+            async request(path, options = {}) {
+                const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+                if (this.token) headers.Authorization = `Bearer ${this.token}`;
+                const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+                const contentType = response.headers.get('content-type') || '';
+                const data = contentType.includes('application/json') ? await response.json() : {};
+                if (!response.ok) throw new Error(data.message || 'Request failed');
+                return data;
+            },
+
+            async loadLookups() {
+                try {
+                    const [stations, seatClasses] = await Promise.all([
+                        this.request('/stations'),
+                        this.request('/seat-classes')
+                    ]);
+                    this.stations = stations;
+                    this.seatClasses = seatClasses;
+                    this.fillStationSelects();
+                    this.fillSeatClassSelects();
+                } catch (error) {
+                    document.getElementById('fromStation').innerHTML = '<option value="">Could not load stations</option>';
+                    document.getElementById('toStation').innerHTML = '<option value="">Could not load stations</option>';
+                    document.getElementById('seatClass').innerHTML = '<option value="">Could not load classes</option>';
+                    this.toast(`Backend not ready: ${error.message}`, 'error');
+                }
+            },
+
+            fillStationSelects() {
+                const options = this.stations.map((station) => {
+                    const location = [station.city, station.division].filter(Boolean).join(', ');
+                    const label = location ? `${station.station_name} (${location})` : station.station_name;
+                    return `<option value="${station.station_id}">${this.escape(label)}</option>`;
+                }).join('');
+                ['fromStation', 'toStation'].forEach((id) => {
+                    document.getElementById(id).innerHTML = `<option value="">Choose ${id === 'fromStation' ? 'from station' : 'to station'}</option>${options}`;
+                });
+                document.querySelector('#editForm [name="toStationId"]').innerHTML = `<option value="">Keep destination</option>${options}`;
+
+                const dhaka = this.stations.find((station) => station.station_name === 'Dhaka Kamalapur');
+                const chittagong = this.stations.find((station) => station.station_name === 'Chittagong');
+                if (dhaka) document.getElementById('fromStation').value = dhaka.station_id;
+                if (chittagong) document.getElementById('toStation').value = chittagong.station_id;
+            },
+
+            fillSeatClassSelects() {
+                const options = this.seatClasses.map((seatClass) => `<option value="${seatClass.seat_class_id}">${this.escape(seatClass.class_name)} - BDT ${seatClass.fare_per_km}/km</option>`).join('');
+                document.getElementById('seatClass').innerHTML = `<option value="">Choose seat class</option>${options}`;
+                document.querySelector('#editForm [name="seatClassId"]').innerHTML = `<option value="">Keep class</option>${options}`;
+                if (this.seatClasses.length) {
+                    document.getElementById('seatClass').value = this.seatClasses[0].seat_class_id;
+                }
+            },
+
+            renderNav() {
+                const links = [
+                    ['home', 'Search', 'fa-magnifying-glass'],
+                    ['pnr', 'PNR', 'fa-ticket'],
+                ];
+                if (this.user) {
+                    links.push(['tickets', 'My Tickets', 'fa-clock-rotate-left']);
+                    if (this.user.role === 'admin') links.push(['admin', 'Admin', 'fa-chart-line']);
+                }
+
+                const html = links.map(([page, label, icon]) => `
+                    <button onclick="app.showPage('${page}')" class="rounded-lg px-3 py-2 font-semibold text-slate-700 hover:bg-slate-100">
+                        <i class="fa-solid ${icon} mr-2"></i>${label}
+                    </button>
+                `).join('') + (this.user ? `
+                    <span class="hidden text-sm font-bold text-slate-500 lg:inline">${this.escape(this.user.full_name || this.user.name)}</span>
+                    <button onclick="app.logout()" class="rounded-lg bg-rose-50 px-3 py-2 font-bold text-rose-700">Logout</button>
+                ` : `
+                    <button onclick="app.showPage('auth')" class="rounded-lg bg-rail-green px-4 py-2 font-bold text-white">Login</button>
+                `);
+
+                document.getElementById('desktopNav').innerHTML = html;
+                document.getElementById('mobileNav').innerHTML = `<div class="grid gap-2">${html}</div>`;
+            },
+
+            toggleMobileNav() {
+                document.getElementById('mobileNav').classList.toggle('hidden');
+            },
+
+            showPage(page) {
+                document.querySelectorAll('.page').forEach((item) => item.classList.remove('active'));
+                document.getElementById(`page-${page}`).classList.add('active');
+                document.getElementById('mobileNav').classList.add('hidden');
+                if (page === 'tickets') this.loadTickets();
+                if (page === 'admin') this.loadAdmin();
+            },
+
+            switchAuth(mode) {
+                const isLogin = mode === 'login';
+                document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+                document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+                document.getElementById('loginTab').className = isLogin ? 'rounded-lg bg-white py-2 font-bold shadow' : 'rounded-lg py-2 font-bold text-slate-500';
+                document.getElementById('registerTab').className = isLogin ? 'rounded-lg py-2 font-bold text-slate-500' : 'rounded-lg bg-white py-2 font-bold shadow';
+            },
+
+            async login(event) {
+                event.preventDefault();
+                const form = new FormData(event.target);
+                try {
+                    const data = await this.request('/auth/login', {
+                        method: 'POST',
+                        body: JSON.stringify(Object.fromEntries(form.entries()))
+                    });
+                    this.saveSession(data);
+                    this.toast('Login successful.');
+                    this.showPage('home');
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            async register(event) {
+                event.preventDefault();
+                const form = new FormData(event.target);
+                try {
+                    const data = await this.request('/auth/register', {
+                        method: 'POST',
+                        body: JSON.stringify(Object.fromEntries(form.entries()))
+                    });
+                    this.saveSession(data);
+                    this.toast('Account created.');
+                    this.showPage('home');
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            saveSession(data) {
+                this.token = data.token;
+                this.user = data.user;
+                localStorage.setItem('mamaToken', data.token);
+                localStorage.setItem('mamaUser', JSON.stringify(data.user));
+                this.renderNav();
+            },
+
+            logout() {
+                localStorage.removeItem('mamaToken');
+                localStorage.removeItem('mamaUser');
+                this.token = null;
+                this.user = null;
+                this.renderNav();
+                this.showPage('home');
+            },
+
+            async updateFare() {
+                const fromStationId = document.getElementById('fromStation').value;
+                const toStationId = document.getElementById('toStation').value;
+                const seatClassId = document.getElementById('seatClass').value;
+                if (!fromStationId || !toStationId || !seatClassId || fromStationId === toStationId) {
+                    document.getElementById('fareBox').innerHTML = 'Choose two different stations to calculate fare.';
+                    return;
+                }
+
+                try {
+                    const fare = await this.request(`/fare?fromStationId=${fromStationId}&toStationId=${toStationId}&seatClassId=${seatClassId}`);
+                    document.getElementById('fareBox').innerHTML = `
+                        <div class="grid gap-2 md:grid-cols-4">
+                            <span><b>Distance:</b> ${fare.distanceKm} km</span>
+                            <span><b>Class:</b> ${fare.seatClass}</span>
+                            <span><b>Base fare:</b> BDT ${fare.baseFare}</span>
+                            <span><b>Total:</b> BDT ${fare.totalFare}</span>
+                        </div>
+                    `;
+                } catch (error) {
+                    document.getElementById('fareBox').innerHTML = error.message;
+                }
+            },
+
+            async searchTrains(event) {
+                event.preventDefault();
+                const fromStationId = document.getElementById('fromStation').value;
+                const toStationId = document.getElementById('toStation').value;
+                const journeyDate = document.getElementById('journeyDate').value;
+                const seatClassId = document.getElementById('seatClass').value;
+
+                if (!fromStationId || !toStationId || !journeyDate || !seatClassId) {
+                    this.toast('Please choose From, To, journey date and seat class.', 'error');
+                    return;
+                }
+
+                if (fromStationId === toStationId) {
+                    this.toast('From and To stations must be different.', 'error');
+                    return;
+                }
+
+                const params = new URLSearchParams({
+                    fromStationId,
+                    toStationId,
+                    journeyDate,
+                    seatClassId
+                });
+
+                try {
+                    this.trains = await this.request(`/trains/search?${params.toString()}`);
+                    this.renderTrains();
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            renderTrains() {
+                document.getElementById('resultCount').textContent = `${this.trains.length} found`;
+                if (this.trains.length) {
+                    const firstTrain = this.trains[0];
+                    document.getElementById('routeSummary').textContent = `${firstTrain.from_station} to ${firstTrain.to_station} | ${firstTrain.journey_date} | ${firstTrain.class_name}`;
+                } else {
+                    const fromText = document.getElementById('fromStation').selectedOptions[0]?.textContent || 'From';
+                    const toText = document.getElementById('toStation').selectedOptions[0]?.textContent || 'To';
+                    document.getElementById('routeSummary').textContent = `${fromText} to ${toText} | ${document.getElementById('journeyDate').value}`;
+                }
+                document.getElementById('trainResults').innerHTML = this.trains.length ? this.trains.map((train) => `
+                    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                            <div>
+                                <p class="text-sm font-bold text-rail-green">${train.train_code} - ${train.class_name}</p>
+                                <h3 class="text-2xl font-extrabold">${this.escape(train.train_name)}</h3>
+                                <p class="mt-2 text-slate-500">${this.escape(train.from_station)} <i class="fa-solid fa-arrow-right mx-2 text-xs"></i> ${this.escape(train.to_station)} | ${train.distance_km} km</p>
+                            </div>
+                            <div class="grid gap-2 text-sm md:text-right">
+                                <span><b>${train.departure_time}</b> departure</span>
+                                <span><b>${train.arrival_time}</b> arrival</span>
+                                <span class="font-bold ${train.available_seats > 0 ? 'text-emerald-700' : 'text-amber-700'}">${train.available_seats > 0 ? `${train.available_seats} seats available` : 'Waiting list available'}</span>
+                            </div>
+                            <div class="md:text-right">
+                                <p class="text-2xl font-extrabold">BDT ${Number(train.fare).toFixed(0)}</p>
+                                <button onclick="app.openReserveModal(${train.schedule_id})" class="btn-rail mt-2 rounded-xl ${train.available_seats > 0 ? 'bg-rail-green' : 'bg-amber-600'} px-5 py-3 font-bold text-white">${train.available_seats > 0 ? 'Book Ticket' : 'Join Waiting List'}</button>
+                            </div>
+                        </div>
+                    </article>
+                `).join('') : `
+                    <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+                        No trains found for this route. Try changing the destination or class.
+                    </div>
+                `;
+            },
+
+            openReserveModal(scheduleId) {
+                if (!this.user) {
+                    this.toast('Please login before reserving a ticket.', 'error');
+                    this.showPage('auth');
+                    return;
+                }
+                this.selectedTrain = this.trains.find((train) => Number(train.schedule_id) === Number(scheduleId));
+                document.getElementById('reserveTitle').textContent = `${this.selectedTrain.train_name} (${this.selectedTrain.train_code})`;
+                document.getElementById('reserveSubtitle').textContent = `${this.selectedTrain.from_station} to ${this.selectedTrain.to_station}, ${this.formatDate(this.selectedTrain.journey_date)}`;
+                document.getElementById('passengerRows').innerHTML = '';
+                this.addPassengerRow(this.user.full_name || this.user.name || '');
+                this.updateReserveFare();
+                document.getElementById('reserveModal').classList.remove('hidden');
+                document.getElementById('reserveModal').classList.add('flex');
+            },
+
+            closeReserveModal() {
+                document.getElementById('reserveModal').classList.add('hidden');
+                document.getElementById('reserveModal').classList.remove('flex');
+            },
+
+            addPassengerRow(name = '') {
+                const rows = document.querySelectorAll('.passenger-row');
+                if (rows.length >= 4) {
+                    this.toast('Maximum 4 passengers allowed.', 'error');
+                    return;
+                }
+                const wrapper = document.createElement('div');
+                wrapper.className = 'passenger-row grid gap-3 rounded-xl border border-slate-200 p-3 md:grid-cols-[1fr_90px_130px_42px]';
+                wrapper.innerHTML = `
+                    <input name="fullName" value="${this.escape(name)}" class="rounded-lg border px-3 py-2" placeholder="Passenger name" required>
+                    <input name="age" type="number" min="1" max="120" class="rounded-lg border px-3 py-2" placeholder="Age" required>
+                    <select name="gender" class="rounded-lg border px-3 py-2">
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                    <button type="button" class="rounded-lg border text-rose-600" onclick="this.closest('.passenger-row').remove(); app.updateReserveFare();"><i class="fa-solid fa-trash"></i></button>
+                `;
+                document.getElementById('passengerRows').appendChild(wrapper);
+                this.updateReserveFare();
+            },
+
+            updateReserveFare() {
+                if (!this.selectedTrain) return;
+                const count = document.querySelectorAll('.passenger-row').length || 1;
+                document.getElementById('reserveFare').textContent = `BDT ${(Number(this.selectedTrain.fare) * count).toFixed(0)}`;
+            },
+
+            async reserve(event) {
+                event.preventDefault();
+                const passengerRows = [...document.querySelectorAll('.passenger-row')];
+                const passengers = passengerRows.map((row) => ({
+                    fullName: row.querySelector('[name="fullName"]').value,
+                    age: Number(row.querySelector('[name="age"]').value),
+                    gender: row.querySelector('[name="gender"]').value
+                }));
+
+                try {
+                    const reservation = await this.request('/reservations', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            scheduleId: this.selectedTrain.schedule_id,
+                            seatClassId: this.selectedTrain.seat_class_id,
+                            passengers
+                        })
+                    });
+                    this.closeReserveModal();
+                    this.toast('INSERT complete: booking, passengers, reservation and pending payment saved.');
+                    if (reservation.status === 'waiting') {
+                        this.toast(`No seat free. Added to waiting list position ${reservation.queuePosition}.`, 'error');
+                        return;
+                    }
+                    await this.loadPaymentPage(reservation.bookingId);
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            async loadPaymentPage(bookingId) {
+                try {
+                    const booking = await this.request(`/bookings/${bookingId}`);
+                    this.paymentBooking = booking;
+                    this.resetBkashStep();
+                    document.getElementById('paymentDetails').innerHTML = `
+                        <div class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b pb-4">
+                            <div>
+                                <p class="text-sm font-bold text-rail-green">PNR ${booking.pnr}</p>
+                                <h3 class="text-2xl font-extrabold">${this.escape(booking.train_name)} (${booking.train_code})</h3>
+                                <p class="text-slate-500">${this.escape(booking.from_station)} to ${this.escape(booking.to_station)} | ${this.formatDate(booking.journey_date)} | ${booking.class_name}</p>
+                            </div>
+                            <span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-800">Pending Payment</span>
+                        </div>
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <div class="rounded-xl bg-slate-50 p-4">
+                                <p class="text-sm text-slate-500">Passenger details</p>
+                                <div class="mt-2 space-y-2">
+                                    ${booking.passengerList.map((passenger) => `
+                                        <p class="font-semibold">${this.escape(passenger.full_name)} <span class="text-sm font-normal text-slate-500">Age ${passenger.age}, ${passenger.gender}${passenger.seat_number ? `, Seat ${passenger.seat_number}` : ''}</span></p>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="rounded-xl bg-emerald-50 p-4">
+                                <p class="text-sm text-emerald-800">Total fare</p>
+                                <p class="text-3xl font-extrabold text-emerald-900">BDT ${Number(booking.total_fare).toFixed(0)}</p>
+                                <p class="mt-2 text-sm font-semibold text-emerald-800">Payment status: ${this.paymentLabel(booking.payment_status)}</p>
+                            </div>
+                        </div>
+                    `;
+                    this.startPaymentTimer(booking.expires_at);
+                    this.showPage('payment');
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            startPaymentTimer(expiresAt) {
+                clearInterval(this.paymentInterval);
+                const timer = document.getElementById('paymentPageTimer');
+                const tick = () => {
+                    const expiry = new Date(String(expiresAt).replace(' ', 'T')).getTime();
+                    const seconds = Math.max(Math.floor((expiry - Date.now()) / 1000), 0);
+                    timer.textContent = seconds;
+                    if (seconds <= 0) {
+                        clearInterval(this.paymentInterval);
+                        this.toast('Payment time expired. The seat can now go to the waiting list.', 'error');
+                        this.showPage('tickets');
+                    }
+                };
+                tick();
+                this.paymentInterval = setInterval(tick, 1000);
+            },
+
+            sendDemoOtp(event) {
+                event.preventDefault();
+                const form = new FormData(event.target);
+                this.bkashNumber = form.get('bkashNumber');
+                if (!/^01\d{9}$/.test(String(this.bkashNumber))) {
+                    this.toast('Enter a valid 11-digit bKash number.', 'error');
+                    return;
+                }
+                document.getElementById('bkashNumberForm').classList.add('hidden');
+                document.getElementById('bkashOtpForm').classList.remove('hidden');
+                this.toast('Demo OTP sent. Use any 4 digits, for example 1234.');
+            },
+
+            resetBkashStep() {
+                document.getElementById('bkashNumberForm').classList.remove('hidden');
+                document.getElementById('bkashOtpForm').classList.add('hidden');
+                document.getElementById('bkashNumberForm').reset();
+                document.getElementById('bkashOtpForm').reset();
+                this.bkashNumber = '';
+            },
+
+            leavePaymentUnpaid() {
+                clearInterval(this.paymentInterval);
+                this.toast('Booking kept as pending. It will expire automatically if unpaid.');
+                this.showPage('home');
+            },
+
+            async pay(event) {
+                event.preventDefault();
+                const form = new FormData(event.target);
+                try {
+                    const data = await this.request('/payments', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            bookingId: this.paymentBooking.booking_id,
+                            paymentMethod: 'bKash',
+                            bkashNumber: this.bkashNumber,
+                            otp: form.get('otp')
+                        })
+                    });
+                    clearInterval(this.paymentInterval);
+                    document.getElementById('successMessage').textContent = `Ticket ${data.pnr} is confirmed.`;
+                    this.toast(`Payment successful. Ticket PNR: ${data.pnr}`);
+                    this.showPage('payment-success');
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            async loadTickets() {
+                if (!this.user) return this.showPage('auth');
+                try {
+                    const tickets = await this.request('/tickets/me');
+                    document.getElementById('ticketList').innerHTML = tickets.length ? tickets.map((ticket) => this.ticketCard(ticket)).join('') : `
+                        <div class="rounded-2xl border border-dashed bg-white p-10 text-center text-slate-500">No tickets found.</div>
+                    `;
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            ticketCard(ticket) {
+                const canPay = ticket.booking_status === 'pending' && ticket.payment_status === 'pending';
+                const isWaiting = ticket.booking_status === 'waiting';
+                return `
+                    <article class="rounded-2xl border bg-white p-5 shadow-sm">
+                        <div class="flex flex-col justify-between gap-4 md:flex-row">
+                            <div>
+                                <p class="text-sm font-bold text-rail-green">PNR ${ticket.pnr}</p>
+                                <h3 class="text-xl font-extrabold">${this.escape(ticket.train_name)} (${ticket.train_code})</h3>
+                                <p class="text-slate-500">${this.escape(ticket.from_station)} to ${this.escape(ticket.to_station)} | ${this.formatDate(ticket.journey_date)} | ${ticket.class_name}</p>
+                                <p class="mt-2 text-sm text-slate-500">${this.escape(ticket.passengers || 'No passenger rows')}</p>
+                                ${isWaiting ? `<p class="mt-2 inline-flex rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-800">Waiting list position ${ticket.queue_position || '-'}</p>` : ''}
+                            </div>
+                            <div class="md:text-right">
+                                <span class="inline-flex rounded-full px-3 py-1 text-sm font-bold ${['paid','confirmed'].includes(ticket.booking_status) ? 'bg-emerald-100 text-emerald-700' : isWaiting ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-700'}">${ticket.booking_status}</span>
+                                <p class="mt-2 text-sm font-semibold text-slate-500">Payment: ${this.paymentLabel(ticket.payment_status)}</p>
+                                <p class="mt-2 text-xl font-extrabold">BDT ${Number(ticket.total_fare).toFixed(0)}</p>
+                                <div class="mt-3 flex gap-2 md:justify-end">
+                                    ${canPay ? `<button onclick="app.loadPaymentPage(${ticket.booking_id})" class="rounded-lg bg-[#e2136e] px-3 py-2 font-bold text-white"><i class="fa-solid fa-wallet mr-1"></i>Pay</button>` : ''}
+                                    <button onclick="app.openEditModal(${ticket.booking_id})" class="rounded-lg border px-3 py-2 font-bold"><i class="fa-solid fa-pen mr-1"></i>Update</button>
+                                    <button onclick="app.cancelBooking(${ticket.booking_id})" class="rounded-lg bg-rose-50 px-3 py-2 font-bold text-rose-700"><i class="fa-solid fa-trash mr-1"></i>Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            },
+
+            pnrStatusCard(ticket) {
+                const isWaiting = ticket.booking_status === 'waiting';
+                const statusClass = ticket.booking_status === 'confirmed'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : isWaiting
+                        ? 'bg-amber-100 text-amber-700'
+                        : ticket.booking_status === 'cancelled' || ticket.booking_status === 'expired'
+                            ? 'bg-rose-100 text-rose-700'
+                            : 'bg-slate-100 text-slate-700';
+
+                return `
+                    <article class="rounded-2xl border bg-white p-5 shadow-sm">
+                        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-bold text-rail-green">PNR ${this.escape(ticket.pnr)}</p>
+                                <h3 class="text-xl font-extrabold">${this.escape(ticket.train_name)} (${this.escape(ticket.train_code)})</h3>
+                                <p class="text-slate-500">${this.escape(ticket.from_station)} to ${this.escape(ticket.to_station)} | ${this.formatDate(ticket.journey_date)} | ${this.escape(ticket.class_name)}</p>
+                            </div>
+                            <span class="inline-flex rounded-full px-3 py-1 text-sm font-bold ${statusClass}">${this.statusLabel(ticket.booking_status)}</span>
+                        </div>
+                        <div class="grid gap-3 text-sm md:grid-cols-2">
+                            <div class="rounded-xl bg-slate-50 p-4">
+                                <p class="font-bold text-slate-700">Passenger</p>
+                                <p class="mt-1 text-slate-600">${this.escape(ticket.passengers || 'No passenger rows')}</p>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 p-4">
+                                <p class="font-bold text-slate-700">Ticket Status</p>
+                                <p class="mt-1 text-slate-600">Booking: ${this.statusLabel(ticket.booking_status)} | Payment: ${this.paymentLabel(ticket.payment_status)}</p>
+                                ${isWaiting ? `<p class="mt-1 font-semibold text-amber-700">Waiting list position ${ticket.queue_position || '-'}</p>` : ''}
+                            </div>
+                            <div class="rounded-xl bg-slate-50 p-4">
+                                <p class="font-bold text-slate-700">Train Details</p>
+                                <p class="mt-1 text-slate-600">${this.escape(ticket.train_name)} ${this.escape(ticket.train_code)} from ${this.escape(ticket.from_station)} to ${this.escape(ticket.to_station)}</p>
+                            </div>
+                            <div class="rounded-xl bg-emerald-50 p-4">
+                                <p class="font-bold text-emerald-800">Fare</p>
+                                <p class="mt-1 text-xl font-extrabold text-emerald-900">BDT ${Number(ticket.total_fare).toFixed(0)}</p>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            },
+
+            openEditModal(bookingId) {
+                document.querySelector('#editForm [name="bookingId"]').value = bookingId;
+                document.querySelector('#editForm [name="journeyDate"]').value = '';
+                document.querySelector('#editForm [name="toStationId"]').value = '';
+                document.querySelector('#editForm [name="seatClassId"]').value = '';
+                document.getElementById('editModal').classList.remove('hidden');
+                document.getElementById('editModal').classList.add('flex');
+            },
+
+            closeEditModal() {
+                document.getElementById('editModal').classList.add('hidden');
+                document.getElementById('editModal').classList.remove('flex');
+            },
+
+            async updateBooking(event) {
+                event.preventDefault();
+                const form = new FormData(event.target);
+                const bookingId = form.get('bookingId');
+                const body = {};
+                if (form.get('journeyDate')) body.journeyDate = form.get('journeyDate');
+                if (form.get('toStationId')) body.toStationId = form.get('toStationId');
+                if (form.get('seatClassId')) body.seatClassId = form.get('seatClassId');
+
+                try {
+                    await this.request(`/bookings/${bookingId}`, { method: 'PUT', body: JSON.stringify(body) });
+                    this.closeEditModal();
+                    this.toast('UPDATE complete: booking changed.');
+                    this.loadTickets();
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            async cancelBooking(bookingId) {
+                if (!confirm('Cancel and delete this booking from database?')) return;
+                try {
+                    await this.request(`/bookings/${bookingId}`, { method: 'DELETE' });
+                    this.toast('DELETE complete: booking removed and seat released.');
+                    this.loadTickets();
+                    if (this.user.role === 'admin') this.loadAdmin();
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            async checkPnr(event) {
+                event.preventDefault();
+                try {
+                    const pnr = this.normalizePnr(document.getElementById('pnrInput').value);
+                    if (!pnr) {
+                        document.getElementById('pnrResult').innerHTML = `<div class="rounded-xl bg-rose-50 p-4 font-bold text-rose-700">Enter a valid PNR number.</div>`;
+                        return;
+                    }
+                    document.getElementById('pnrInput').value = pnr;
+                    const ticket = await this.request(`/tickets/pnr/${encodeURIComponent(pnr)}`);
+                    document.getElementById('pnrResult').innerHTML = this.pnrStatusCard(ticket);
+                } catch (error) {
+                    document.getElementById('pnrResult').innerHTML = `<div class="rounded-xl bg-rose-50 p-4 font-bold text-rose-700">${this.escape(error.message)}</div>`;
+                }
+            },
+
+            normalizePnr(value) {
+                return String(value || '')
+                    .trim()
+                    .toUpperCase()
+                    .replace(/^PNR[\s:-]*/i, '')
+                    .replace(/\s+/g, '');
+            },
+
+            async loadAdmin() {
+                if (!this.user || this.user.role !== 'admin') return this.showPage('auth');
+                try {
+                    const [summary, bookings, schedules] = await Promise.all([
+                        this.request('/admin/dashboard'),
+                        this.request('/admin/bookings'),
+                        this.request('/admin/schedules')
+                    ]);
+                    document.getElementById('adminStats').innerHTML = [
+                        ['Revenue', `BDT ${Number(summary.revenue || 0).toFixed(0)}`, 'fa-money-bill-wave'],
+                        ['Bookings', summary.totalBookings || 0, 'fa-ticket'],
+                        ['Pending', summary.pendingReservations || 0, 'fa-hourglass-half'],
+                        ['Paid', summary.paidReservations || 0, 'fa-circle-check'],
+                        ['Waiting', summary.waitingBookings || 0, 'fa-list-ol']
+                    ].map(([label, value, icon]) => `
+                        <div class="rounded-2xl bg-white p-5 shadow-sm">
+                            <i class="fa-solid ${icon} text-rail-green"></i>
+                            <p class="mt-3 text-sm font-bold text-slate-500">${label}</p>
+                            <p class="text-2xl font-extrabold">${value}</p>
+                        </div>
+                    `).join('');
+
+                    document.getElementById('adminBookings').innerHTML = `
+                        <table class="w-full min-w-[760px] text-left text-sm">
+                            <thead class="bg-slate-100">
+                                <tr><th class="p-3">PNR</th><th class="p-3">Passenger</th><th class="p-3">Route</th><th class="p-3">Status</th><th class="p-3">Fare</th><th class="p-3">Action</th></tr>
+                            </thead>
+                            <tbody>
+                                ${bookings.map((booking) => `
+                                    <tr class="border-b">
+                                        <td class="p-3 font-bold">${booking.pnr}</td>
+                                        <td class="p-3">${this.escape(booking.user_name)}</td>
+                                        <td class="p-3">${this.escape(booking.from_station)} to ${this.escape(booking.to_station)}</td>
+                                        <td class="p-3">${booking.reservation_status}<br><span class="text-xs text-slate-500">Payment: ${this.paymentLabel(booking.payment_status)}</span></td>
+                                        <td class="p-3">BDT ${Number(booking.total_fare).toFixed(0)}</td>
+                                        <td class="p-3"><button onclick="app.cancelBooking(${booking.booking_id})" class="rounded-lg bg-rose-50 px-3 py-1 font-bold text-rose-700">Delete</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+
+                    document.getElementById('adminSchedules').innerHTML = schedules.slice(0, 12).map((schedule) => `
+                        <div class="rounded-xl border p-3">
+                            <p class="font-bold">${this.escape(schedule.train_name)}</p>
+                            <p class="text-sm text-slate-500">${this.escape(schedule.from_station)} to ${this.escape(schedule.to_station)}</p>
+                            <p class="text-sm font-semibold">${this.formatDate(schedule.journey_date)} | ${schedule.departure_time}</p>
+                        </div>
+                    `).join('');
+                } catch (error) {
+                    this.toast(error.message, 'error');
+                }
+            },
+
+            toast(message, type = 'success') {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.className = `fixed bottom-5 right-5 z-[60] max-w-sm rounded-xl px-5 py-3 text-white shadow-2xl ${type === 'error' ? 'bg-rose-700' : 'bg-slate-950'}`;
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 3500);
+            },
+
+            escape(value) {
+                return String(value ?? '')
+                    .replaceAll('&', '&amp;')
+                    .replaceAll('<', '&lt;')
+                    .replaceAll('>', '&gt;')
+                    .replaceAll('"', '&quot;')
+                    .replaceAll("'", '&#039;');
+            },
+
+            formatDate(value) {
+                if (!value) return '';
+                return String(value).slice(0, 10);
+            },
+
+            paymentLabel(status) {
+                const labels = {
+                    pending: 'Pending',
+                    paid: 'Paid',
+                    failed: 'Failed',
+                    refunded: 'Refunded'
+                };
+                return labels[status] || 'Pending';
+            },
+
+            statusLabel(status) {
+                const labels = {
+                    pending: 'Pending',
+                    confirmed: 'Confirmed',
+                    waiting: 'Waiting',
+                    cancelled: 'Cancelled',
+                    expired: 'Expired',
+                    paid: 'Paid'
+                };
+                return labels[status] || this.escape(status || 'Unknown');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
